@@ -9,6 +9,7 @@ doaj_columns <- list(
   Journal_Name             = "^Journal title$",
   ISSN_Print               = "^Journal ISSN \\(print version\\)$",
   ISSN_Online              = "^Journal EISSN \\(online version\\)$",
+  Publisher = "^Publisher$",
   Country_Publisher        = "^Country of publisher$",
   Country_Organisation     = "^Country of other organisation$",
   Journal_License          = "^Journal license$",
@@ -17,7 +18,7 @@ doaj_columns <- list(
   Subscribe_to_Open        = "^Subscribe to Open$"
 )
 
-multi_filter_columns <- c("Country_Publisher", "Country_Organisation", "Journal_License")
+multi_filter_columns <- c("Publisher", "Country_Publisher", "Country_Organisation", "Journal_License")
 flag_filter_columns <- c("Open_Journals_Collective", "Mirror_Journal", "Subscribe_to_Open")
 missing_label <- "(not specified)"
 
@@ -27,6 +28,7 @@ display_names <- c(
   Journal_Name             = "Journal title",
   ISSN_Print               = "ISSN (print)",
   ISSN_Online              = "ISSN (online)",
+  Publisher = "Publisher",
   Country_Publisher        = "Country of publisher",
   Country_Organisation     = "Country of organisation",
   Journal_License          = "Journal licence",
@@ -79,6 +81,9 @@ ui <- page_sidebar(
     hr(),
     h5("DOAJ pre-filters"),
     p("Filters apply to Table 1 and to the comparison. Leave a filter empty to include all values."),
+    selectizeInput("publisher", "Publisher:",
+                   choices = NULL, multiple = TRUE,
+                   options = list(placeholder = "All publishers")),
     selectizeInput("country_publisher", "Country of publishing:",
                    choices = NULL, multiple = TRUE,
                    options = list(placeholder = "All countries")),
@@ -125,21 +130,21 @@ ui <- page_sidebar(
     card_body(
       layout_columns(
         card(
-          card_header("Only in DOAJ (Table 1)"),
+          card_header("Table 3: Only in DOAJ"),
           card_body(
             downloadButton("download_only_t1", "Download CSV", class = "btn-sm"),
             DTOutput("only_table1")
           )
         ),
         card(
-          card_header("Only in User File (Table 2)"),
+          card_header("Table 4: Only in User File"),
           card_body(
             downloadButton("download_only_t2", "Download CSV", class = "btn-sm"),
             DTOutput("only_table2")
           )
         ),
         card(
-          card_header("Common to Both Tables"),
+          card_header("Table 5: Common to Both Tables"),
           card_body(
             downloadButton("download_common", "Download CSV", class = "btn-sm"),
             DTOutput("common_table")
@@ -185,6 +190,7 @@ server <- function(input, output, session) {
 
   observe({
     choices <- filter_choices()
+    updateSelectizeInput(session, "publisher", choices = choices$Publisher)
     updateSelectizeInput(session, "country_publisher", choices = choices$Country_Publisher)
     updateSelectizeInput(session, "country_organisation", choices = choices$Country_Organisation)
     updateSelectizeInput(session, "journal_license", choices = choices$Journal_License)
@@ -223,6 +229,8 @@ server <- function(input, output, session) {
 
   observeEvent(input$reset_filters, {
     choices <- filter_choices()
+    updateSelectizeInput(session, "publisher",
+                         choices = choices$Publisher, selected = character(0))
     updateSelectizeInput(session, "country_publisher",
                          choices = choices$Country_Publisher, selected = character(0))
     updateSelectizeInput(session, "country_organisation",
