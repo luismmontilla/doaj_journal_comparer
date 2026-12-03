@@ -201,6 +201,7 @@ server <- function(input, output, session) {
     data <- doaj_data_raw()
 
     selected_multi <- list(
+      Publisher    = input$publisher,
       Country_Publisher    = input$country_publisher,
       Country_Organisation = input$country_organisation,
       Journal_License      = input$journal_license
